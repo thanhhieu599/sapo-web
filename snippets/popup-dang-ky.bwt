@@ -117,12 +117,28 @@
   .dtreg-box.dtreg-box--wide.no-banner .dtreg-banner{display:none}
   .dtreg-box.dtreg-box--wide.no-banner .dtreg-form{height:auto;overflow:visible;padding:30px 28px 22px}
   @media (max-width:991px){
-    .dtreg-box.dtreg-box--wide{grid-template-columns:minmax(0,1fr) 330px;height:min(600px,calc(100vh - 32px))}
+    .dtreg-box.dtreg-box--wide{grid-template-columns:minmax(0,1fr) 330px;height:min(660px,calc(100vh - 32px))}
   }
   @media (max-width:767px){
-    .dtreg-box.dtreg-box--wide{display:flex;flex-direction:column;max-width:400px;height:auto;max-height:calc(100vh - 24px)}
-    .dtreg-banner{flex:0 0 auto;height:auto;aspect-ratio:16/9;max-height:28vh}
-    .dtreg-form{height:auto;flex:1 1 auto;padding:16px 16px 14px}
+    /* Điện thoại: banner LỚN (tỉ lệ 4:3, tới 48% màn hình), phần đăng ký thu gọn */
+    .dtreg.is-open{padding:10px}
+    .dtreg-box.dtreg-box--wide{display:flex;flex-direction:column;width:100%;max-width:420px;height:auto;max-height:calc(100vh - 20px)}
+    .dtreg-box--wide .dtreg-banner{flex:0 0 auto;height:auto;aspect-ratio:4/3;max-height:48vh}
+    .dtreg-box--wide .dtreg-form{height:auto;flex:1 1 auto;overflow-y:auto;padding:10px 14px 10px}
+    .dtreg-box--wide .dtreg-title{font-size:17px;margin:0 0 6px}
+    .dtreg-box--wide .dtreg-sub{display:none}
+    .dtreg-box--wide .dtreg-social{gap:8px}
+    .dtreg-box--wide .dtreg-soc{height:36px;font-size:13px;gap:6px;border-radius:8px}
+    .dtreg-box--wide .dtreg-soc svg{width:16px;height:16px}
+    .dtreg-box--wide .dtreg-divider{margin:8px 0 6px;font-size:11px}
+    .dtreg-box--wide .dtreg-row{gap:8px}
+    .dtreg-box--wide .dtreg-field{margin-bottom:6px}
+    .dtreg-box--wide .dtreg-field label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}  /* ẩn nhãn, ô nhập vẫn có chữ gợi ý */
+    .dtreg-box--wide .dtreg-field input{height:38px;border-radius:8px;font-size:16px;padding:0 12px}
+    .dtreg-box--wide .dtreg-eye{height:38px}
+    .dtreg-box--wide .dtreg-submit{height:40px;margin-top:4px;border-radius:8px;font-size:15px}
+    .dtreg-box--wide .dtreg-policy{margin-top:6px;font-size:10.5px;line-height:1.35}
+    .dtreg-box--wide .dtreg-alt{margin-top:6px;font-size:12.5px}
   }
   @media (max-width:575px){
     .dtreg-box{max-width:340px;width:100%;border-radius:14px;padding:20px 16px 14px}
