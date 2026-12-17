@@ -1,11 +1,12 @@
 /* =====================================================================
-   KÉO TOÀN BỘ SẢN PHẨM TOWA TỪ trangthietbi.vn  (chạy trong F12 > Console)
+   KÉO SẢN PHẨM TRONG TRANG THƯƠNG HIỆU https://trangthietbi.vn/towa  (F12 > Console)
    Lấy: ảnh đại diện, tên, mã SP (SKU), giá, size (KHÔNG lấy mô tả)  -> tải file CSV (mở bằng Excel) + JSON
    Cách dùng: mở https://trangthietbi.vn  > F12 > Console > dán toàn bộ > Enter
-   Đổi hãng: sửa VENDOR bên dưới (vd 'Ansell', '3M').
+   CHỈ đọc danh sách sản phẩm của trang /towa (đủ mọi trang ?page=2,3...), không lấy sản phẩm ngoài.
+   Đổi thương hiệu khác: sửa TRANG bên dưới (vd '/ansell', '/3m').
    ===================================================================== */
 (async () => {
-  const VENDOR = 'TOWA';        // tên hãng đúng như trường "Thương hiệu" trên Sapo
+  const TRANG = '/towa';        // đường dẫn trang thương hiệu trên web
   const MAX_PAGES = 50;         // giới hạn số trang danh sách để tránh lặp vô hạn
   const SONG_SONG = 4;          // số sản phẩm tải cùng lúc (đừng để quá cao)
 
@@ -15,13 +16,14 @@
   const toDoc = html => new DOMParser().parseFromString(html, 'text/html');
   const handleOf = href => { try { const u = new URL(href, location.origin); if (u.origin !== location.origin) return null; const seg = u.pathname.replace(/^\/products\//, '/').split('/').filter(Boolean); return seg.length === 1 ? decodeURIComponent(seg[0]) : null; } catch (e) { return null; } };
 
-  /* ---------- 1. Gom link sản phẩm (lọc theo hãng + tìm kiếm dự phòng) ---------- */
+  /* ---------- 1. Gom link sản phẩm: chỉ trong khung danh sách của trang /towa ---------- */
   const handles = new Set();
   async function gom(urlOfPage, label) {
     for (let p = 1; p <= MAX_PAGES; p++) {
       let doc; try { doc = toDoc(await getHTML(urlOfPage(p))); } catch (e) { log('Lỗi trang', p, e.message); break; }
       const before = handles.size;
-      doc.querySelectorAll('.product-name a[href], [data-handle]').forEach(a => {
+      const khung = doc.querySelector('.category-products') || doc;   // chỉ khung danh sách, bỏ sidebar/khối khác
+      khung.querySelectorAll('.product-name a[href], [data-handle]').forEach(a => {
         const h = a.getAttribute('data-handle') || handleOf(a.getAttribute('href'));
         if (h) handles.add(h);
       });
@@ -30,9 +32,8 @@
       await sleep(300);
     }
   }
-  await gom(p => `/collections/all?q=vendor:(${encodeURIComponent(VENDOR)})&page=${p}&view=grid`, 'Lọc hãng');
-  await gom(p => `/search?type=product&q=${encodeURIComponent(VENDOR)}&page=${p}`, 'Tìm kiếm');
-  if (!handles.size) { log('Không tìm thấy sản phẩm nào. Kiểm tra lại tên hãng VENDOR.'); return; }
+  await gom(p => `${TRANG}?page=${p}`, TRANG);
+  if (!handles.size) { log('Không tìm thấy sản phẩm nào trong', TRANG, '- kiểm tra lại đường dẫn TRANG.'); return; }
 
   /* ---------- 2. Đọc chi tiết từng sản phẩm ---------- */
   const img = v => { if (!v) return ''; let s = typeof v === 'string' ? v : (v.src || v.url || ''); if (s.startsWith('//')) s = 'https:' + s; return s.split('?')[0]; };
@@ -50,6 +51,7 @@
     const prices = variants.map(v => Number(v.price) || 0).filter(Boolean);
     const pMin = prices.length ? Math.min(...prices) : Number(p.price) || 0, pMax = prices.length ? Math.max(...prices) : pMin;
     return {
+      handle: h,
       vendor: p.vendor || '',
       ten: p.name || p.title || '',
       ma_sp: skus.join(' | '),
@@ -66,6 +68,7 @@
     const d = toDoc(await getHTML('/' + h));
     const q = s => d.querySelector(s);
     return {
+      handle: h,
       vendor: (q('.details-pro a[href*="vendor"]') || {}).textContent?.trim() || '',
       ten: q('h1')?.textContent.trim() || '',
       ma_sp: q('.variant-sku')?.textContent.trim().replace(/\(?Đang cập nhật.*\)?/i, '') || '',
@@ -92,9 +95,9 @@
   }
   await Promise.all(Array.from({ length: SONG_SONG }, worker));
 
-  /* ---------- 3. Chỉ giữ sản phẩm đúng hãng ---------- */
-  const re = new RegExp(VENDOR, 'i');
-  const rows = out.filter(r => re.test(r.vendor) || re.test(r.ten)).sort((a, b) => a.ten.localeCompare(b.ten, 'vi'));
+  /* ---------- 3. Giữ đúng thứ tự như trên trang /towa ---------- */
+  const thuTu = new Map(list.map((h, k) => [h, k]));
+  const rows = out.sort((a, b) => thuTu.get(a.handle) - thuTu.get(b.handle));
 
   /* ---------- 4. Xuất file ---------- */
   const cols = [['STT', null], ['Tên sản phẩm', 'ten'], ['Mã SP', 'ma_sp'], ['Giá', 'gia'], ['Giá (số)', 'gia_so'], ['Size', 'size'], ['Size còn hàng', 'con_hang'], ['Chi tiết theo size', 'chi_tiet_size'], ['Hình ảnh đại diện', 'hinh_anh'], ['Link', 'link']];
@@ -102,10 +105,10 @@
   const csv = '\ufeff' + [cols.map(c => esc(c[0])).join(','), ...rows.map((r, k) => cols.map(c => esc(c[1] ? r[c[1]] : k + 1)).join(','))].join('\r\n');
   const save = (data, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
   const day = new Date().toISOString().slice(0, 10);
-  save(csv, `san-pham-${VENDOR.toLowerCase()}-${day}.csv`, 'text/csv;charset=utf-8');
-  save(JSON.stringify(rows, null, 2), `san-pham-${VENDOR.toLowerCase()}-${day}.json`, 'application/json');
+  save(csv, `san-pham-${TRANG.replace(/\W/g, '')}-${day}.csv`, 'text/csv;charset=utf-8');
+  save(JSON.stringify(rows, null, 2), `san-pham-${TRANG.replace(/\W/g, '')}-${day}.json`, 'application/json');
 
   console.table(rows.map(r => ({ 'Tên': r.ten, 'Mã SP': r.ma_sp, 'Giá': r.gia, 'Size': r.size })));
-  log(`XONG: ${rows.length} sản phẩm ${VENDOR}` + (loi.length ? ` | ${loi.length} link lỗi:` : ''), loi.length ? loi : '');
+  log(`XONG: ${rows.length} sản phẩm trong ${TRANG}` + (loi.length ? ` | ${loi.length} link lỗi:` : ''), loi.length ? loi : '');
   window.TOWA_DATA = rows;   // gõ TOWA_DATA trong Console để xem lại
 })();
