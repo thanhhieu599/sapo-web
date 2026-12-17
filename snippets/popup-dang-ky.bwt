@@ -2,9 +2,12 @@
   ===== POPUP BANNER KHUYẾN MÃI (D&T 17/12/2026) =====
   Thay cho popup đăng ký tài khoản: chỉ hiện banner + nút "Mua hàng" dẫn tới Zalo OA của công ty.
   - Ảnh: Assets > popup_banner.jpg (hiện TRỌN ảnh, không cắt; kích thước đang dùng 16:9 là phù hợp)
-  - Đổi link / chữ nút / thời gian ở 4 dòng assign + dòng CFG bên dưới.
+  - Đổi link hình / link Zalo / chữ nút / thời gian ở các dòng assign + dòng CFG bên dưới.
   - Xem thử ngay: mở trang bất kỳ với ?dtpromo=test
 {% endcomment %}
+{% comment %} Bấm vào HÌNH -> mở trang sản phẩm/danh mục trên web (cùng tab). Thay bằng link sản phẩm thật. {% endcomment %}
+{% assign dtp_img_link = '/collections/all' %}
+{% comment %} Bấm nút MUA HÀNG -> mở Zalo OA (tab mới) {% endcomment %}
 {% assign dtp_link = 'https://zalo.me/1581413303937712411' %}
 {% assign dtp_cta = 'Mua hàng' %}
 {% assign dtp_alt = 'Quà tặng Tết cao cấp D&T - Sắc Lộc Tết Đinh Mùi 2027' %}
@@ -13,10 +16,10 @@
   <div class="dtpromo-overlay" data-dtpclose></div>
   <div class="dtpromo-box" role="dialog" aria-modal="true" aria-label="{{ dtp_alt | escape }}">
     <button type="button" class="dtpromo-x" data-dtpclose aria-label="Đóng">&times;</button>
-    <a class="dtpromo-banner" href="{{ dtp_link }}" target="_blank" rel="noopener" data-dtpcta>
+    <a class="dtpromo-banner" href="{{ dtp_img_link }}" data-dtpcta="popup_banner_click">
       <img id="dtPromoImg" data-src="{{ 'popup_banner.jpg' | asset_url }}" alt="{{ dtp_alt | escape }}" width="1600" height="900" decoding="async">
     </a>
-    <a class="dtpromo-cta" href="{{ dtp_link }}" target="_blank" rel="noopener" data-dtpcta>
+    <a class="dtpromo-cta" href="{{ dtp_link }}" target="_blank" rel="noopener" data-dtpcta="popup_zalo_click">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h-2l-1 2v2h2l3.6 7.6-1.4 2.4c-.6 1.1.2 2.4 1.4 2.4h11v-2h-10.6l1.1-2h7.5c.8 0 1.4-.4 1.7-1l3.6-6.5c.3-.7-.2-1.5-1-1.5h-14.8l-.9-2zm3 16a2 2 0 1 0 0 .01zm8 0a2 2 0 1 0 0 .01z"/></svg>
       {{ dtp_cta }}
     </a>
@@ -86,9 +89,10 @@
 
   pop.addEventListener('click', function(e){
     if (e.target.closest('[data-dtpclose]')) { close(); return; }
-    if (e.target.closest('[data-dtpcta]')) {
-      /* Đo lượt bấm trong Google Analytics (sự kiện popup_zalo_click) */
-      try { if (typeof gtag === 'function') gtag('event', 'popup_zalo_click', { campaign: '{{ dtp_campaign }}' }); } catch(err){}
+    var cta = e.target.closest('[data-dtpcta]');
+    if (cta) {
+      /* Đo lượt bấm trong Google Analytics: popup_banner_click (bấm hình) / popup_zalo_click (bấm Mua hàng) */
+      try { if (typeof gtag === 'function') gtag('event', cta.getAttribute('data-dtpcta'), { campaign: '{{ dtp_campaign }}' }); } catch(err){}
       close();
     }
   });
