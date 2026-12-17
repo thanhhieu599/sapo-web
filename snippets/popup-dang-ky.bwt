@@ -53,8 +53,8 @@
 <script>
 (function(){
   /* firstDelay: số giây sau khi vào web thì hiện popup
-     hideHours: khách đóng popup thì bao nhiêu giờ sau mới hiện lại (24 = mỗi ngày tối đa 1 lần) */
-  var CFG = { firstDelay: 8, hideHours: 24, key: 'dt_promo_{{ dtp_campaign }}' };
+     hideMinutes: khách đóng popup thì bao nhiêu PHÚT sau mới hiện lại (15 = 15 phút; 60 = 1 giờ; 1440 = 1 ngày) */
+  var CFG = { firstDelay: 8, hideMinutes: 15, key: 'dt_promo_{{ dtp_campaign }}' };
 
   var pop = document.getElementById('dtPromo'); if (!pop) return;
   function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
@@ -64,7 +64,7 @@
   if (testMode) { try { localStorage.removeItem(CFG.key); } catch(e){} CFG.firstDelay = 1; }
   if (/^\/(account|checkout|cart)/.test(location.pathname)) return;
   var closedAt = parseInt(get(CFG.key) || '0', 10);
-  if (closedAt && Date.now() - closedAt < CFG.hideHours * 36e5) return;
+  if (closedAt && Date.now() - closedAt < CFG.hideMinutes * 60000) return;
 
   function open(){
     var img = document.getElementById('dtPromoImg');
