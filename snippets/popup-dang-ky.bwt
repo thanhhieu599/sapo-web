@@ -16,12 +16,10 @@
     <a class="dtpromo-banner" href="{{ dtp_link }}" target="_blank" rel="noopener" data-dtpcta>
       <img id="dtPromoImg" data-src="{{ 'popup_banner.jpg' | asset_url }}" alt="{{ dtp_alt | escape }}" width="1600" height="900" decoding="async">
     </a>
-    <div class="dtpromo-bar">
-      <a class="dtpromo-cta" href="{{ dtp_link }}" target="_blank" rel="noopener" data-dtpcta>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h-2l-1 2v2h2l3.6 7.6-1.4 2.4c-.6 1.1.2 2.4 1.4 2.4h11v-2h-10.6l1.1-2h7.5c.8 0 1.4-.4 1.7-1l3.6-6.5c.3-.7-.2-1.5-1-1.5h-14.8l-.9-2zm3 16a2 2 0 1 0 0 .01zm8 0a2 2 0 1 0 0 .01z"/></svg>
-        {{ dtp_cta }}
-      </a>
-    </div>
+    <a class="dtpromo-cta" href="{{ dtp_link }}" target="_blank" rel="noopener" data-dtpcta>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h-2l-1 2v2h2l3.6 7.6-1.4 2.4c-.6 1.1.2 2.4 1.4 2.4h11v-2h-10.6l1.1-2h7.5c.8 0 1.4-.4 1.7-1l3.6-6.5c.3-.7-.2-1.5-1-1.5h-14.8l-.9-2zm3 16a2 2 0 1 0 0 .01zm8 0a2 2 0 1 0 0 .01z"/></svg>
+      {{ dtp_cta }}
+    </a>
   </div>
 </div>
 
@@ -35,24 +33,21 @@
   .dtpromo-x:hover{color:#be2326}
   /* Hiện TRỌN ảnh, không cắt; ảnh co lại nếu màn hình thấp */
   .dtpromo-banner{display:block;flex:1 1 auto;min-height:0;background:#8f141c;line-height:0}
-  .dtpromo-banner img{display:block;width:100%;height:auto;max-height:calc(100vh - 32px - 84px);object-fit:contain;margin:0 auto}
-  .dtpromo-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 16px;background:#fff}
-  .dtpromo-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:260px;height:54px;padding:0 34px;border-radius:30px;background:#be2326;color:#fff!important;font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;text-decoration:none!important;box-shadow:0 6px 18px rgba(190,35,38,.35);transition:transform .15s,background .15s;animation:dtpromoPulse 2s ease-in-out infinite}
-  .dtpromo-cta:hover{background:#a01a20;transform:translateY(-2px)}
+  .dtpromo-banner img{display:block;width:100%;height:auto;max-height:calc(100vh - 32px);object-fit:contain;margin:0 auto}
+  .dtpromo-cta{position:absolute;left:50%;bottom:28px;z-index:2;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:260px;height:54px;padding:0 34px;border-radius:30px;background:#be2326;color:#fff!important;font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;text-decoration:none!important;border:2px solid #fff;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45);transition:transform .15s,background .15s;animation:dtpromoPulse 2s ease-in-out infinite}
+  .dtpromo-cta:hover{background:#a01a20;transform:translate(-50%,-2px)}
   .dtpromo-cta svg{width:22px;height:22px;fill:#fff}
-  .dtpromo-note{font-size:14px;color:#555}
-  @keyframes dtpromoPulse{0%,100%{box-shadow:0 6px 18px rgba(190,35,38,.35)}50%{box-shadow:0 6px 26px rgba(190,35,38,.6)}}
+  @keyframes dtpromoPulse{0%,100%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 0 rgba(255,255,255,.55)}50%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 8px rgba(255,255,255,0)}}
   @media (prefers-reduced-motion:reduce){.dtpromo-box,.dtpromo-cta{animation:none}}
   body.dtpromo-lock{overflow:hidden}
   @media (max-width:767px){
     .dtpromo.is-open{padding:10px}
     .dtpromo-box{border-radius:12px}
     .dtpromo-x{width:34px;height:34px;line-height:34px;font-size:24px;top:8px;right:8px}
-    .dtpromo-banner img{max-height:calc(100vh - 20px - 110px)}
-    .dtpromo-bar{flex-direction:column;gap:6px;padding:12px}
-    .dtpromo-cta{width:100%;min-width:0;height:50px;font-size:17px}
-    .dtpromo-note{font-size:12.5px}
-  }
+    .dtpromo-banner img{max-height:calc(100vh - 20px)}
+    .dtpromo-cta{bottom:12px;min-width:0;height:40px;padding:0 22px;font-size:14px;gap:6px}
+    .dtpromo-cta svg{width:17px;height:17px}
+    }
 </style>
 
 <script>
