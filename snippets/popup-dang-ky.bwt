@@ -37,10 +37,10 @@
   /* Khung ôm sát ảnh: ảnh phủ kín toàn bộ popup, không viền, không cắt */
   .dtpromo-banner{display:block;line-height:0}
   .dtpromo-banner img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 32px)}
-  .dtpromo-cta{position:absolute;left:50%;bottom:28px;z-index:2;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:260px;height:54px;padding:0 34px;border-radius:30px;background:#be2326;color:#fff!important;font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;text-decoration:none!important;border:2px solid #fff;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45);transition:transform .15s,background .15s;animation:dtpromoPulse 2s ease-in-out infinite}
-  .dtpromo-cta:hover{background:#a01a20;transform:translate(-50%,-2px)}
-  .dtpromo-cta svg{width:22px;height:22px;fill:#fff}
-  @keyframes dtpromoPulse{0%,100%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 0 rgba(255,255,255,.55)}50%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 8px rgba(255,255,255,0)}}
+  .dtpromo-cta{position:absolute;left:50%;bottom:28px;z-index:2;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:260px;height:54px;padding:0 34px;border-radius:30px;background:linear-gradient(180deg,#FFE8A3 0%,#F7C948 45%,#D99A1E 100%);color:#8B0D14!important;font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;text-decoration:none!important;border:2px solid #FFF4CC;white-space:nowrap;box-shadow:0 6px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .15s,filter .15s;animation:dtpromoPulse 2s ease-in-out infinite}
+  .dtpromo-cta:hover{filter:brightness(1.08);transform:translate(-50%,-2px)}
+  .dtpromo-cta svg{width:22px;height:22px;fill:#8B0D14}
+  @keyframes dtpromoPulse{0%,100%{box-shadow:0 6px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7),0 0 0 0 rgba(255,216,107,.7)}50%{box-shadow:0 6px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7),0 0 0 9px rgba(255,216,107,0)}}
   @media (prefers-reduced-motion:reduce){.dtpromo-box,.dtpromo-cta{animation:none}}
   body.dtpromo-lock{overflow:hidden}
   @media (max-width:767px){
