@@ -21,7 +21,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h-2l-1 2v2h2l3.6 7.6-1.4 2.4c-.6 1.1.2 2.4 1.4 2.4h11v-2h-10.6l1.1-2h7.5c.8 0 1.4-.4 1.7-1l3.6-6.5c.3-.7-.2-1.5-1-1.5h-14.8l-.9-2zm3 16a2 2 0 1 0 0 .01zm8 0a2 2 0 1 0 0 .01z"/></svg>
         {{ dtp_cta }}
       </a>
-      <span class="dtpromo-note">Tư vấn &amp; báo giá nhanh qua Zalo</span>
     </div>
   </div>
 </div>
