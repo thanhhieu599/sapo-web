@@ -1,6 +1,6 @@
 /* =====================================================================
    KÉO TOÀN BỘ SẢN PHẨM TOWA TỪ trangthietbi.vn  (chạy trong F12 > Console)
-   Lấy: ảnh đại diện, tên, mã SP (SKU), giá, size, mô tả  -> tải file CSV (mở bằng Excel) + JSON
+   Lấy: ảnh đại diện, tên, mã SP (SKU), giá, size (KHÔNG lấy mô tả)  -> tải file CSV (mở bằng Excel) + JSON
    Cách dùng: mở https://trangthietbi.vn  > F12 > Console > dán toàn bộ > Enter
    Đổi hãng: sửa VENDOR bên dưới (vd 'Ansell', '3M').
    ===================================================================== */
@@ -35,7 +35,6 @@
   if (!handles.size) { log('Không tìm thấy sản phẩm nào. Kiểm tra lại tên hãng VENDOR.'); return; }
 
   /* ---------- 2. Đọc chi tiết từng sản phẩm ---------- */
-  const text = html => { const d = document.createElement('div'); d.innerHTML = (html || '').replace(/<(br|\/p|\/li|\/h\d|\/div|\/tr)[^>]*>/gi, '$&\n'); return d.textContent.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); };
   const img = v => { if (!v) return ''; let s = typeof v === 'string' ? v : (v.src || v.url || ''); if (s.startsWith('//')) s = 'https:' + s; return s.split('?')[0]; };
   const money = n => n ? Number(n).toLocaleString('vi-VN') + 'đ' : 'Liên hệ';
 
@@ -60,15 +59,12 @@
       con_hang: coSize ? variants.filter(v => v.available).map(v => v.title).join(', ') : (variants.some(v => v.available) ? 'Còn hàng' : 'Hết hàng'),
       hinh_anh: img(p.featured_image || (p.images || [])[0]),
       link: location.origin + '/' + (p.alias || h),
-      mo_ta: text(p.content || p.description || p.body_html || ''),
-      mo_ta_html: (p.content || p.description || p.body_html || '').trim(),
       chi_tiet_size: coSize ? variants.map(v => `${v.title}: ${v.sku || '-'} / ${money(v.price)}`).join(' ; ') : ''
     };
   }
   async function quaHTML(h) {     // dự phòng nếu .js bị chặn: đọc trực tiếp trang sản phẩm
     const d = toDoc(await getHTML('/' + h));
     const q = s => d.querySelector(s);
-    const desc = q('[itemprop="description"]') || q('.product-tab .tab-content, .tab-content');
     return {
       vendor: (q('.details-pro a[href*="vendor"]') || {}).textContent?.trim() || '',
       ten: q('h1')?.textContent.trim() || '',
@@ -79,8 +75,6 @@
       con_hang: '',
       hinh_anh: img(q('meta[property="og:image"]')?.content),
       link: location.origin + '/' + h,
-      mo_ta: desc ? text(desc.innerHTML) : (q('meta[name="description"]')?.content || ''),
-      mo_ta_html: desc ? desc.innerHTML.trim() : '',
       chi_tiet_size: ''
     };
   }
@@ -103,7 +97,7 @@
   const rows = out.filter(r => re.test(r.vendor) || re.test(r.ten)).sort((a, b) => a.ten.localeCompare(b.ten, 'vi'));
 
   /* ---------- 4. Xuất file ---------- */
-  const cols = [['STT', null], ['Tên sản phẩm', 'ten'], ['Mã SP', 'ma_sp'], ['Giá', 'gia'], ['Giá (số)', 'gia_so'], ['Size', 'size'], ['Size còn hàng', 'con_hang'], ['Chi tiết theo size', 'chi_tiet_size'], ['Hình ảnh đại diện', 'hinh_anh'], ['Link', 'link'], ['Mô tả', 'mo_ta']];
+  const cols = [['STT', null], ['Tên sản phẩm', 'ten'], ['Mã SP', 'ma_sp'], ['Giá', 'gia'], ['Giá (số)', 'gia_so'], ['Size', 'size'], ['Size còn hàng', 'con_hang'], ['Chi tiết theo size', 'chi_tiet_size'], ['Hình ảnh đại diện', 'hinh_anh'], ['Link', 'link']];
   const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const csv = '\ufeff' + [cols.map(c => esc(c[0])).join(','), ...rows.map((r, k) => cols.map(c => esc(c[1] ? r[c[1]] : k + 1)).join(','))].join('\r\n');
   const save = (data, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
