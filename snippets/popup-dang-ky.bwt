@@ -64,20 +64,27 @@
   function set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 
   var testMode = /[?&]dtpromo=test/.test(location.search);
-  if (testMode) { try { localStorage.removeItem(CFG.key); } catch(e){} CFG.firstDelay = 1; }
-  if (/^\/(account|checkout|cart)/.test(location.pathname)) return;
+  function why(msg){ try { console.info('[Popup D&T] ' + msg); } catch(e){} }   /* F12 > Console để xem lý do */
+  if (testMode) { try { localStorage.removeItem(CFG.key); } catch(e){} CFG.firstDelay = 1; why('Chế độ test: hiện sau 1 giây'); }
+  if (/^\/(account|checkout|cart)/.test(location.pathname)) { why('Không hiện ở trang tài khoản/giỏ hàng'); return; }
   var closedAt = parseInt(get(CFG.key) || '0', 10);
-  if (closedAt && Date.now() - closedAt < CFG.hideMinutes * 60000) return;
+  if (closedAt && Date.now() - closedAt < CFG.hideMinutes * 60000) {
+    why('Đã tắt lúc ' + new Date(closedAt).toLocaleTimeString() + ', sẽ hiện lại sau ' + Math.ceil((closedAt + CFG.hideMinutes * 60000 - Date.now()) / 60000) + ' phút');
+    return;
+  }
 
   function open(){
     var img = document.getElementById('dtPromoImg');
     if (img && !img.getAttribute('src')) {
-      img.onerror = function(){ close(); };           /* thiếu ảnh -> không hiện popup trống */
+      img.onerror = function(){                        /* thiếu ảnh -> không hiện popup trống, KHÔNG khoá 10 phút */
+        why('KHÔNG tải được ảnh: ' + img.getAttribute('data-src') + ' -> kiểm tra Assets có file popup_banner.jpg (đúng tên, chữ thường)');
+      };
       img.onload = function(){ show(); };
       img.src = img.getAttribute('data-src');          /* chỉ tải ảnh khi tới lúc hiện */
     } else { show(); }
   }
   function show(){
+    why('Đã hiện popup');
     pop.classList.add('is-open'); pop.setAttribute('aria-hidden','false');
     document.body.classList.add('dtpromo-lock');
   }
