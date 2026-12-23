@@ -17,9 +17,12 @@
         side: 12,             // cách mép trái/phải (px)
         width: 200,           // kích thước widget trên máy tính (px)
         height: 260,
-        mobile: false,        // true = hiện cả trên điện thoại (màn < 768px), mặc định ẩn cho nhẹ
-        mobileWidth: 130,
-        mobileHeight: 170,
+        mobile: true,         // hiện trên điện thoại (màn < 768px)
+        mobileWidth: 96,      // nhỏ gọn để không che sản phẩm
+        mobileHeight: 125,
+        mobileBottom: 88,     // đặt NGAY TRÊN nút "Hỗ trợ/Gọi ngay" của theme (nút đó ở đáy trái)
+        mobileSide: 4,
+        mobileFps: 24,
         link: '',             // bấm vào cây đi tới trang nào, vd '/hop-qua-tet-dt-1020' ('' = không link)
         fps: 30,              // 24–30 là đủ mượt
         startDelay: 1500      // ms chờ thêm sau khi trang tải xong mới bắt đầu
@@ -32,6 +35,10 @@
     var reduceMotion = mq('(prefers-reduced-motion: reduce)');
     var W = isMobile ? CFG.mobileWidth : CFG.width;
     var H = isMobile ? CFG.mobileHeight : CFG.height;
+    var BOTTOM = isMobile ? CFG.mobileBottom : CFG.bottom, SIDE = isMobile ? CFG.mobileSide : CFG.side;
+    var FPS = isMobile ? CFG.mobileFps : CFG.fps;
+    // trên điện thoại: chạm xuyên qua cây (không chặn nội dung) trừ khi có link
+    var TOUCH = !isMobile || !!CFG.link;
 
     /* ================== CẢNH 3D (chạy được cả trong Worker lẫn luồng chính) ==================
        Không dùng biến bên ngoài hàm này: nó được chuyển nguyên văn sang Worker. */
@@ -237,8 +244,8 @@
     function start() {
         var css = document.createElement('style');
         css.textContent =
-            '#dtXmas{position:fixed;bottom:' + CFG.bottom + 'px;' + CFG.position + ':' + CFG.side + 'px;width:' + W + 'px;height:' + H + 'px;z-index:9990;pointer-events:none;contain:strict;animation:dtXmasIn .6s ease}' +
-            '#dtXmas canvas{width:100%;height:100%;display:block;pointer-events:auto;cursor:' + (CFG.link ? 'pointer' : 'grab') + ';touch-action:pan-y}' +
+            '#dtXmas{position:fixed;bottom:' + BOTTOM + 'px;' + CFG.position + ':' + SIDE + 'px;width:' + W + 'px;height:' + H + 'px;z-index:990;pointer-events:none;contain:strict;animation:dtXmasIn .6s ease}' +
+            '#dtXmas canvas{width:100%;height:100%;display:block;pointer-events:' + (TOUCH ? 'auto' : 'none') + ';cursor:' + (CFG.link ? 'pointer' : 'grab') + ';touch-action:pan-y}' +
             '@keyframes dtXmasIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}';
         document.head.appendChild(css);
         var box = document.createElement('div');
@@ -246,7 +253,7 @@
         var canvas = document.createElement('canvas');
         box.appendChild(canvas); document.body.appendChild(box);
 
-        var msg = { type: 'init', W: W, H: H, dpr: Math.min(window.devicePixelRatio || 1, 2), fps: CFG.fps, still: reduceMotion };
+        var msg = { type: 'init', W: W, H: H, dpr: Math.min(window.devicePixelRatio || 1, 2), fps: FPS, still: reduceMotion };
         var send, worker = null;
         try {
             if (!canvas.transferControlToOffscreen || !window.Worker) throw 0;
