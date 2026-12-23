@@ -1,7 +1,7 @@
 /**
  * Widget Cây thông Noel 3D góc màn hình cho trangthietbi.vn
  * Chuyển từ bản demo toàn màn hình sang widget nhỏ: không Tailwind, không khoá cuộn trang,
- * nền trong suốt, có nút tắt (nhớ 1 ngày), giới hạn 30 khung hình/giây để nhẹ máy.
+ * nền trong suốt, giới hạn 30 khung hình/giây để nhẹ máy.
  * Chèn: <script src="{{ 'christmas-tree-widget.js' | asset_url }}" defer></script> trước </body>
  */
 (function () {
@@ -18,13 +18,10 @@
         mobileWidth: 130,
         mobileHeight: 170,
         link: '',             // bấm vào cây đi tới trang nào, vd '/hop-qua-tet-dt-1020' ('' = không link)
-        hideHours: 24,        // khách bấm × thì ẩn bao nhiêu giờ
         fps: 30
     };
     /* ========================= */
 
-    var KEY = 'dt_xmas_tree_closed';
-    try { var t = parseInt(localStorage.getItem(KEY) || '0', 10); if (t && Date.now() - t < CFG.hideHours * 3600000) return; } catch (e) {}
     var isMobile = window.matchMedia('(max-width: 767px)').matches;
     if (isMobile && !CFG.mobile) return;
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,15 +35,13 @@
         '#dtXmas{position:fixed;bottom:' + CFG.bottom + 'px;' + CFG.position + ':' + CFG.side + 'px;width:' + W + 'px;height:' + H + 'px;z-index:9990;pointer-events:none;animation:dtXmasIn .6s ease}' +
         '#dtXmas canvas{width:100%;height:100%;display:block;pointer-events:auto;cursor:grab;touch-action:pan-y}' +
         '#dtXmas canvas:active{cursor:grabbing}' +
-        '#dtXmas .dtx-x{position:absolute;top:4px;' + (CFG.position === 'left' ? 'right' : 'left') + ':4px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#555;font:18px/24px Arial;text-align:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 1px 4px rgba(0,0,0,.25);opacity:.75}' +
-        '#dtXmas .dtx-x:hover{opacity:1;color:#be2326}' +
         '@keyframes dtXmasIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}';
     document.head.appendChild(css);
 
     var box = document.createElement('div');
     box.id = 'dtXmas';
     box.setAttribute('aria-hidden', 'true');
-    box.innerHTML = '<canvas></canvas><button type="button" class="dtx-x" title="Ẩn cây thông" aria-label="Ẩn cây thông">&times;</button>';
+    box.innerHTML = '<canvas></canvas>';
     document.body.appendChild(box);
     var canvas = box.querySelector('canvas');
     var ctx = canvas.getContext('2d');
@@ -55,10 +50,6 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     var running = true, raf = 0;
-    box.querySelector('.dtx-x').addEventListener('click', function () {
-        running = false; cancelAnimationFrame(raf); box.remove();
-        try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-    });
 
     /* ---------- Cảnh 3D (giữ nguyên thuật toán bản gốc, nền sáng) ---------- */
     var state = { rotationY: 0.25, targetRotVelocity: 0.0022, currentRotVelocity: 0.0022, isDragging: false, lastX: 0, downX: 0, time: 0 };
@@ -262,5 +253,5 @@
     buildTree();
     if (reduceMotion) render(); else raf = requestAnimationFrame(frame);
 
-    window.XmasTree = { config: CFG, hide: function () { box.querySelector('.dtx-x').click(); } };
+    window.XmasTree = { config: CFG, hide: function () { running = false; cancelAnimationFrame(raf); box.remove(); } };
 })();
