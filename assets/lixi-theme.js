@@ -26,7 +26,7 @@
         wind: 40,             // gió: độ trôi chéo trái/phải khi rơi (px, 0 = rơi thẳng)
         stopAfter: 0,         // tự dừng sau bao nhiêu giây (0 = chạy mãi)
         startDelay: 1000,     // ms chờ sau khi trang tải xong
-        zIndex: 1001          // trên header/menu (1000) để rơi từ ĐỈNH màn hình; dưới popup, giỏ hàng, Zalo
+        zIndex: 99990         // trên mọi phần của theme để rơi từ ĐỈNH màn hình; chỉ dưới popup khuyến mãi & nút Zalo (99999)
     };
     /* ========================= */
 
@@ -100,7 +100,7 @@
             document.head.appendChild(css);
             layer = document.createElement('div');
             layer.id = 'lixi-layer'; layer.setAttribute('aria-hidden', 'true');
-            document.body.appendChild(layer);
+            document.documentElement.appendChild(layer);   // gắn vào <html>: không bị khung/hiệu ứng của theme cắt mất
         }
         layer.style.display = '';
         running = true;
