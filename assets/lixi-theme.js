@@ -17,15 +17,16 @@
         items: ['lixi', 'lixi', 'lixi', 'mai', 'mai', 'xu'],   // tỉ lệ xuất hiện: lặp nhiều = ra nhiều
         maxDesktop: 16,       // số vật rơi tối đa cùng lúc trên máy tính
         maxMobile: 8,         // ... trên điện thoại (ít hơn để không che sản phẩm)
-        every: 700,           // ms giữa 2 lần thả
-        minSize: 22,          // kích thước nhỏ nhất (px)
-        maxSize: 36,          // kích thước lớn nhất (px)
-        minTime: 7,           // thời gian rơi nhanh nhất (giây)
-        maxTime: 12,          // ... chậm nhất
-        sway: 40,             // độ đung đưa ngang (px)
-        stopAfter: 0,         // tự dừng sau bao nhiêu giây (0 = chạy mãi). Gợi ý 45 để khách tập trung xem hàng
+        every: 500,           // ms trung bình giữa 2 lần thả (có ngẫu nhiên ±50%)
+        minSize: 12,          // cỡ vật Ở XA (px) - nhỏ, mờ, rơi chậm
+        maxSize: 24,          // cỡ vật Ở GẦN (px) - to, rõ, rơi nhanh
+        minTime: 9,           // số giây rơi hết màn hình của vật GẦN nhất (số nhỏ = nhanh)
+        maxTime: 16,          // ... của vật XA nhất
+        sway: 25,             // độ đung đưa qua lại (px)
+        wind: 40,             // gió: độ trôi chéo trái/phải khi rơi (px, 0 = rơi thẳng)
+        stopAfter: 0,         // tự dừng sau bao nhiêu giây (0 = chạy mãi)
         startDelay: 1000,     // ms chờ sau khi trang tải xong
-        zIndex: 900           // thấp hơn popup & nút Zalo/Hỗ trợ của theme
+        zIndex: 1001          // trên header/menu (1000) để rơi từ ĐỈNH màn hình; dưới popup, giỏ hàng, Zalo
     };
     /* ========================= */
 
@@ -45,34 +46,56 @@
     };
     var RATIO = { lixi: 1.4, mai: 1, xu: 1 };     // chiều cao / chiều rộng
 
+    /* 3 lớp chuyển động chồng nhau cho tự nhiên:
+       .lx  = rơi xuống + trôi theo gió        (thẳng đều)
+       i    = đung đưa qua lại như lá rơi       (ease, lệch pha ngẫu nhiên)
+       b    = lật/xoay 3D theo từng loại: lì xì lật lật, đồng xu xoay tròn, hoa mai xoay chậm */
     var css = document.createElement('style');
     css.textContent =
         '#lixi-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:' + CFG.zIndex + ';contain:strict}' +
         '#lixi-layer .lx{position:absolute;top:0;will-change:transform;animation:lxFall var(--t) linear forwards}' +
-        '#lixi-layer .lx i{display:block;width:100%;height:100%;background:center/contain no-repeat;animation:lxSway var(--s) ease-in-out infinite alternate}' +
-        '@keyframes lxFall{from{transform:translate3d(0,-60px,0)}to{transform:translate3d(0,calc(100vh + 60px),0)}}' +
+        '#lixi-layer .lx i{display:block;width:100%;height:100%;animation:lxSway var(--s) ease-in-out infinite alternate;animation-delay:var(--sd)}' +
+        '#lixi-layer .lx b{display:block;width:100%;height:100%;background:center/contain no-repeat;animation:var(--fa) var(--f) linear infinite;animation-delay:var(--fd)}' +
+        '@keyframes lxFall{from{transform:translate3d(0,-60px,0)}to{transform:translate3d(var(--dx),calc(100vh + 60px),0)}}' +
         '@keyframes lxSway{from{transform:translateX(calc(var(--w) * -1)) rotate(var(--r1))}to{transform:translateX(var(--w)) rotate(var(--r2))}}' +
+        '@keyframes lxFlip{0%{transform:perspective(200px) rotateX(0)}25%{transform:perspective(200px) rotateX(65deg)}50%{transform:perspective(200px) rotateX(0)}75%{transform:perspective(200px) rotateX(-65deg)}100%{transform:perspective(200px) rotateX(0)}}' +
+        '@keyframes lxCoin{from{transform:perspective(200px) rotateY(0)}to{transform:perspective(200px) rotateY(360deg)}}' +
+        '@keyframes lxSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}' +
         '@media print{#lixi-layer{display:none}}';
+    var MOVE = { lixi: ['lxFlip', 2.2, 3.8], xu: ['lxCoin', 1.2, 2.2], mai: ['lxSpin', 5, 9] };   // [kiểu, giây nhanh, giây chậm]
 
-    var layer, timer = 0, stopTimer = 0;
+    var layer, timer = 0, stopTimer = 0, running = false;
     var rand = function (a, b) { return a + Math.random() * (b - a); };
 
     function drop() {
         if (document.hidden || layer.childElementCount >= MAX) return;
         var kind = CFG.items[Math.floor(Math.random() * CFG.items.length)] || 'lixi';
-        var w = rand(CFG.minSize, CFG.maxSize), el = document.createElement('div'), pic = document.createElement('i');
+        var z = Math.random();                               // độ sâu: 0 = xa, 1 = gần
+        var w = CFG.minSize + z * (CFG.maxSize - CFG.minSize);
+        var t = CFG.maxTime - z * (CFG.maxTime - CFG.minTime);   // gần thì rơi nhanh hơn (hiệu ứng chiều sâu)
+        var mv = MOVE[kind] || MOVE.lixi, f = rand(mv[1], mv[2]), s = rand(1.6, 3);
+        var el = document.createElement('div'), sw = document.createElement('i'), pic = document.createElement('b');
         el.className = 'lx';
-        el.style.cssText = 'left:' + rand(0, 100) + '%;width:' + w + 'px;height:' + (w * RATIO[kind]) + 'px;opacity:' + rand(0.75, 1).toFixed(2) +
-            ';--t:' + rand(CFG.minTime, CFG.maxTime).toFixed(1) + 's;--s:' + rand(1.4, 2.6).toFixed(1) + 's;--w:' + rand(CFG.sway * 0.4, CFG.sway).toFixed(0) +
-            'px;--r1:' + rand(-35, -10).toFixed(0) + 'deg;--r2:' + rand(10, 35).toFixed(0) + 'deg';
+        el.style.cssText = 'left:' + rand(-3, 100) + '%;width:' + w.toFixed(1) + 'px;height:' + (w * RATIO[kind]).toFixed(1) + 'px;opacity:' + (0.55 + 0.45 * z).toFixed(2) +
+            ';--t:' + t.toFixed(1) + 's;--dx:' + (rand(-1, 1) * CFG.wind).toFixed(0) + 'px' +
+            ';--s:' + s.toFixed(1) + 's;--sd:-' + rand(0, s).toFixed(1) + 's;--w:' + (CFG.sway * (0.4 + 0.6 * z) * rand(0.6, 1)).toFixed(0) + 'px' +
+            ';--r1:' + rand(-30, -8).toFixed(0) + 'deg;--r2:' + rand(8, 30).toFixed(0) + 'deg' +
+            ';--fa:' + mv[0] + ';--f:' + f.toFixed(1) + 's;--fd:-' + rand(0, f).toFixed(1) + 's';
+        if (kind === 'mai' && Math.random() < 0.5) pic.style.animationDirection = 'reverse';   // hoa xoay 2 chiều
         pic.style.backgroundImage = ART[kind];
-        el.appendChild(pic);
+        sw.appendChild(pic); el.appendChild(sw);
         el.addEventListener('animationend', function (e) { if (e.target === el) el.remove(); });
         layer.appendChild(el);
     }
 
+    function loop() {                                        // thả theo nhịp không đều -> không thành hàng/đợt
+        if (!running) return;
+        drop();
+        timer = setTimeout(loop, CFG.every * rand(0.5, 1.5));
+    }
+
     function start() {
-        if (timer) return;
+        if (running) return;
         if (!layer) {
             document.head.appendChild(css);
             layer = document.createElement('div');
@@ -80,11 +103,11 @@
             document.body.appendChild(layer);
         }
         layer.style.display = '';
-        drop();
-        timer = setInterval(drop, CFG.every);
+        running = true;
+        loop();                                              // mọi vật đều xuất phát từ đỉnh màn hình
         if (CFG.stopAfter > 0) stopTimer = setTimeout(stopDropping, CFG.stopAfter * 1000);
     }
-    function stopDropping() { clearInterval(timer); timer = 0; clearTimeout(stopTimer); }   // vật đang rơi rơi nốt rồi hết
+    function stopDropping() { running = false; clearTimeout(timer); timer = 0; clearTimeout(stopTimer); }   // vật đang rơi rơi nốt rồi hết
     function stop() { stopDropping(); if (layer) { layer.innerHTML = ''; layer.style.display = 'none'; } }
 
     window.LixiTheme = { config: CFG, start: start, stop: stop };
